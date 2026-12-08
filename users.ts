@@ -14,6 +14,8 @@ interface User {
     email: string;
 }
 
+type CreateUserInput = Omit<User, 'id'>;
+
 // Dados mockados em memória
 const users: User[] = [
   { id: 1, name: 'Fernanda', email: 'fernanda@email.com' },
@@ -47,17 +49,23 @@ app.get('/api/users/:id', (req: Request, res: Response) => {
   res.json(user);
 });
 
-app.post('/api/users', (req, res) => {
+app.post('/api/users', (
+  req: Request<Record <string, string>, User | { error: string }, CreateUserInput>, 
+  res: Response<User | { error: string }>
+) => {
   const { name, email } = req.body;
 
-  if (!name || !email) {
-    return res.status(400).json({ message: 'Nome e e-mail são obrigatórios' });
+  if (
+      (typeof name !== 'string' || name.trim().length === 0) ||
+      (typeof email !== 'string' || email.trim().length === 0) 
+      ) {
+    return res.status(400).json({ error: 'Nome e e-mail são obrigatórios' });
   }
 
-  const newUser = {
+  const newUser: User = {
     id: users.length + 1,
-    name,
-    email
+    name: name.trim(),
+    email: email.trim()
   };
 
   users.push(newUser);
