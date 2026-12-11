@@ -38,12 +38,15 @@ app.get('/api/users', (req: Request, res: Response) => {
 });
 
 // Buscar usuário por ID
-app.get('/api/users/:id', (req: Request, res: Response) => {
+app.get('/api/users/:id', (
+    req: Request<Record <string, string, number>, User | { error: string }>, 
+    res: Response<User | { error: string }>
+  ) => {
   const id: number = Number(req.params.id);
   const user = users.find((u) => u.id === id);
 
   if (!user) {
-    return res.status(404).json({ message: 'Usuário não encontrado' });
+    return res.status(404).json({ error: 'Usuário não encontrado' });
   }
 
   res.json(user);
